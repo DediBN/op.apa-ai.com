@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APA — The Zero-Knowledge Control Plane for Enterprise AI</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy: #0A0F1C;
+  --navy-mid: #0D1526;
+  --navy-card: #111C30;
+  --navy-border: #1A2840;
+  --navy-border-light: #223050;
+  --gold: #C8900A;
+  --gold-light: #E8A820;
+  --gold-dim: rgba(200,144,10,0.15);
+  --ice: #6A9FC0;
+  --white: #EEF2F7;
+  --white-dim: rgba(238,242,247,0.55);
+  --white-dimmer: rgba(238,242,247,0.3);
+  --green: #3DBEA0;
+  --red: #D95555;
+  --teal: #2A8B7A;
+}
+
+html, body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body { max-width: 900px; margin: 0 auto; }
+
+/* ─── HEADER ─── */
+.header {
+  background: var(--navy-mid);
+  padding: 16px 32px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--navy-border);
+}
+.logo-name { font-size: 30px; font-weight: 900; letter-spacing: -0.01em; color: var(--white); line-height: 1; }
+.logo-name span { color: var(--gold-light); }
+.logo-tagline { font-size: 10px; color: var(--white-dim); margin-top: 3px; }
+.logo-bullets { margin-top: 5px; display: flex; gap: 14px; }
+.logo-bullet { font-size: 8.5px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.04em; }
+.logo-bullet::before { content: '● '; font-size: 6px; }
+.header-right { text-align: right; }
+.header-round { font-size: 10px; color: var(--white-dim); margin-bottom: 2px; }
+.header-round strong { color: var(--gold-light); font-style: italic; }
+.header-contacts { font-size: 10px; color: var(--ice); line-height: 1.9; }
+.header-contacts a { color: var(--ice); text-decoration: none; }
+.header-meta { font-size: 9px; color: var(--white-dimmer); margin-top: 1px; }
+
+/* ─── HERO ─── */
+.hero {
+  padding: 26px 32px 22px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 36px;
+  border-bottom: 1px solid var(--navy-border);
+  background: var(--navy);
+}
+.hero-eyebrow {
+  font-size: 8.5px; font-weight: 700; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--white-dimmer); margin-bottom: 14px;
+}
+.hero-headline {
+  font-size: 29px; font-weight: 800; line-height: 1.15;
+  color: var(--white); margin-bottom: 14px;
+}
+.hero-headline em { font-style: normal; color: var(--gold-light); }
+.hero-body { font-size: 11px; color: var(--white-dim); line-height: 1.65; margin-bottom: 16px; }
+.hero-body strong { color: var(--white); font-weight: 700; }
+.demand-box {
+  border: 1px solid var(--navy-border-light);
+  border-left: 3px solid var(--gold);
+  background: var(--navy-card);
+  padding: 10px 14px; border-radius: 2px;
+}
+.demand-label { font-size: 8px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; }
+.demand-text { font-size: 10.5px; color: var(--white-dim); line-height: 1.55; }
+
+/* Infra table */
+.infra-label { font-size: 8px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--white-dimmer); margin-bottom: 14px; text-align: right; }
+.infra-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--navy-border); }
+.infra-row:last-child { border-bottom: none; padding-bottom: 0; }
+.infra-type { font-size: 11px; color: var(--white-dim); }
+.infra-brand { font-size: 15px; font-weight: 700; color: rgba(238,242,247,0.45); letter-spacing: -0.01em; }
+.infra-apa {
+  margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
+  border: 1px solid var(--navy-border-light); border-radius: 4px;
+  padding: 10px 14px; background: var(--navy-card);
+}
+.infra-apa-left { }
+.infra-apa-type { font-size: 10.5px; color: var(--white-dim); margin-bottom: 2px; }
+.infra-apa-sub { font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+.infra-apa-brand { font-size: 24px; font-weight: 900; color: var(--gold-light); letter-spacing: -0.01em; }
+
+/* ─── SIGNALS ─── */
+.signals-section {
+  background: #0C1422;
+  border-bottom: 1px solid var(--navy-border);
+}
+.signals-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.signal {
+  padding: 20px 24px;
+  border-right: 1px solid var(--navy-border);
+  border-top: 2px solid var(--navy-border);
+  position: relative;
+}
+.signal:first-child { border-top-color: var(--gold); }
+.signal:nth-child(2) { border-top-color: var(--gold-light); }
+.signal:last-child { border-right: none; border-top-color: var(--gold); }
+.signal-label { font-size: 8px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--white-dimmer); margin-bottom: 6px; }
+.signal-title { font-size: 26px; font-weight: 800; color: var(--gold-light); line-height: 1.1; margin-bottom: 8px; }
+.signal-body { font-size: 10px; color: var(--white-dim); line-height: 1.5; }
+.signals-divider {
+  text-align: center; font-size: 11px; color: var(--white-dim);
+  padding: 12px 32px; border-top: 1px solid var(--navy-border);
+  letter-spacing: 0.01em;
+}
+.signals-divider span { color: var(--gold-light); font-weight: 600; }
+
+/* ─── ARCHITECTURE ─── */
+.arch-section { padding: 22px 32px 20px; border-bottom: 1px solid var(--navy-border); }
+.section-eyebrow { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--white-dimmer); margin-bottom: 14px; }
+.section-eyebrow strong { color: var(--gold); }
+
+/* Pipeline */
+.pipeline-outer {
+  background: var(--navy-card);
+  border: 1px solid var(--navy-border);
+  border-radius: 4px;
+  padding: 18px 20px 14px;
+  margin-bottom: 12px;
+}
+.pipeline-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* VPC bracket groups */
+.vpc-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.vpc-group-inner {
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  padding: 22px 6px 8px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(200,144,10,0.04);
+}
+.vpc-label {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: var(--navy);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 0 0 3px 3px;
+  white-space: nowrap;
+}
+
+/* Pipeline nodes */
+.pnode {
+  text-align: center;
+  min-width: 72px;
+}
+.pnode-box {
+  background: var(--navy-mid);
+  border: 1px solid var(--navy-border-light);
+  border-radius: 3px;
+  padding: 8px 6px 6px;
+  margin-bottom: 5px;
+}
+.pnode-box.gold-box {
+  background: rgba(200,144,10,0.08);
+  border-color: rgba(200,144,10,0.4);
+}
+.pnode-box.red-box {
+  background: rgba(217,85,85,0.08);
+  border-color: rgba(217,85,85,0.35);
+}
+.pnode-name { font-size: 9px; font-weight: 700; color: var(--white); margin-bottom: 3px; }
+.pnode-sub { font-size: 7.5px; color: var(--white-dimmer); line-height: 1.35; }
+.pnode-sub.red { color: var(--red); font-weight: 600; }
+
+.parrow { font-size: 12px; color: #2A3D5A; flex-shrink: 0; }
+
+.arch-claim { text-align: center; font-size: 11px; color: var(--white-dim); margin-bottom: 6px; }
+.arch-claim strong { color: var(--white); font-weight: 700; text-decoration: underline; }
+.arch-specs { text-align: center; font-size: 8px; color: var(--white-dimmer); letter-spacing: 0.08em; text-transform: uppercase; }
+.arch-specs span { margin: 0 8px; }
+
+/* ─── MID: PROBLEMS + GTM ─── */
+.mid-section {
+  padding: 22px 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  border-bottom: 1px solid var(--navy-border);
+}
+.problem-item { margin-bottom: 14px; }
+.problem-num { font-size: 9px; font-weight: 700; color: var(--white-dimmer); margin-bottom: 3px; }
+.problem-title { font-size: 11.5px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+.problem-body { font-size: 10px; color: var(--white-dim); line-height: 1.55; }
+.problem-cta { font-size: 8px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gold); margin-top: 4px; }
+.why-now-box {
+  background: var(--navy-card); border: 1px solid var(--navy-border);
+  border-radius: 3px; padding: 10px 12px; display: flex; gap: 10px;
+}
+.why-now-label { font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); white-space: nowrap; padding-top: 1px; }
+.why-now-body { font-size: 9.5px; color: var(--white-dim); line-height: 1.5; }
+.gtm-row { display: flex; gap: 12px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--navy-border); }
+.gtm-row:last-of-type { border-bottom: none; margin-bottom: 0; }
+.gtm-step { font-size: 8.5px; font-weight: 700; color: var(--white-dimmer); width: 36px; flex-shrink: 0; padding-top: 1px; }
+.gtm-body { font-size: 10px; color: var(--white-dim); line-height: 1.55; }
+.gtm-body strong { color: var(--white); font-weight: 600; }
+
+/* Terminal */
+.terminal { background: #070D18; border: 1px solid var(--navy-border-light); border-radius: 4px; padding: 10px 12px; margin-top: 12px; }
+.terminal-bar { display: flex; gap: 5px; align-items: center; margin-bottom: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.dot.red { background: #E05252; }
+.dot.yellow { background: #E8B820; }
+.dot.green { background: #3DBE9A; }
+.terminal-title { font-size: 8px; color: var(--white-dimmer); margin-left: auto; }
+.tline { font-family: 'Consolas', 'Courier New', monospace; font-size: 9.5px; line-height: 1.85; color: var(--white-dim); }
+.tline .p { color: var(--ice); }
+.tline .ev { color: var(--gold-light); }
+.tline .ok { color: var(--green); }
+
+/* Moat */
+.moat-section { margin-top: 14px; }
+.moat-title { font-size: 11px; font-weight: 700; color: var(--white); margin-bottom: 10px; }
+.moat-item { display: flex; gap: 9px; margin-bottom: 9px; }
+.moat-check { color: var(--gold-light); font-size: 13px; flex-shrink: 0; }
+.moat-item-title { font-size: 11px; font-weight: 700; color: var(--white); margin-bottom: 2px; }
+.moat-item-body { font-size: 9.5px; color: var(--white-dim); line-height: 1.5; }
+
+/* ─── TEAM ─── */
+.team-section { background: #0C1422; padding: 22px 32px; border-bottom: 1px solid var(--navy-border); }
+.team-headline { text-align: center; font-size: 8px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--white-dimmer); margin-bottom: 10px; }
+.team-tagline { text-align: center; font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--white); margin-bottom: 10px; }
+.team-tagline .gold { color: var(--gold-light); }
+.team-tagline .wiz { color: var(--teal); }
+.team-tagline .vc { color: var(--ice); }
+.team-pillars { display: flex; justify-content: center; gap: 24px; margin-bottom: 18px; }
+.team-pillar { font-size: 9px; color: var(--white-dimmer); }
+.team-pillar::before { content: '✦ '; color: var(--gold); font-size: 7px; }
+.team-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.team-card { background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 4px; padding: 14px; }
+.team-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.team-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+.av-d { background: rgba(200,144,10,0.2); border: 1px solid var(--gold); color: var(--gold-light); }
+.av-r { background: rgba(42,139,122,0.2); border: 1px solid var(--teal); color: var(--teal); }
+.av-j { background: rgba(106,159,192,0.2); border: 1px solid var(--ice); color: var(--ice); }
+.team-name { font-size: 12px; font-weight: 700; color: var(--white); }
+.team-role { font-size: 8.5px; color: var(--white-dimmer); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.team-highlight { font-size: 10px; font-weight: 700; color: var(--white); margin-bottom: 5px; }
+.team-bio { font-size: 9.5px; color: var(--white-dim); line-height: 1.5; }
+
+/* ─── MILESTONES ─── */
+.milestones-section { padding: 20px 32px; border-bottom: 1px solid var(--navy-border); }
+.ms-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; margin-top: 12px; }
+.ms { border-left: 2px solid var(--navy-border-light); padding-left: 12px; }
+.ms.active { border-left-color: var(--gold); }
+.ms-period { font-size: 10px; font-weight: 700; color: var(--gold-light); margin-bottom: 5px; }
+.ms-body { font-size: 10px; color: var(--white-dim); line-height: 1.55; }
+
+/* ─── SEED ─── */
+.seed-section {
+  background: #0C1422;
+  padding: 20px 32px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 32px;
+  align-items: center;
+  border-bottom: 1px solid var(--navy-border);
+}
+.seed-title { font-size: 17px; font-weight: 800; color: var(--white); margin-bottom: 7px; }
+.seed-body { font-size: 11px; color: var(--white-dim); line-height: 1.6; max-width: 460px; margin-bottom: 12px; }
+.seed-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.seed-link { font-size: 10px; color: var(--white-dim); }
+.seed-link strong { color: var(--white); }
+.seed-link a { color: var(--ice); text-decoration: none; }
+.seed-amount { font-size: 46px; font-weight: 900; color: var(--gold-light); line-height: 1; letter-spacing: -0.02em; }
+.seed-amount-label { font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--white-dimmer); margin-top: 4px; margin-bottom: 6px; }
+.seed-alloc { font-size: 9.5px; color: var(--white-dim); line-height: 1.5; text-align: center; }
+.seed-alloc strong { color: var(--gold-light); }
+
+/* ─── FOOTER ─── */
+.footer { background: var(--navy-card); padding: 9px 32px; border-top: 1px solid var(--navy-border); }
+.footer-sources { font-size: 7.5px; color: var(--white-dimmer); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="logo-name">APA<span>.</span></div>
+    <div class="logo-tagline">The Zero–Knowledge Control Plane for Enterprise AI</div>
+    <div class="logo-bullets">
+      <span class="logo-bullet">Zero Plaintext</span>
+      <span class="logo-bullet">Zero Trust</span>
+      <span class="logo-bullet">Zero Leakage</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-round">Seed Round · <strong>Institutional &amp; Selected Angels</strong></div>
+    <div class="header-contacts">
+      <a href="mailto:dedi@apa-ai.com">dedi@apa-ai.com</a> &nbsp;·&nbsp; <a href="https://apa-ai.com">apa-ai.com</a>
+    </div>
+    <div class="header-meta">Tel Aviv · 2026 · Confidential</div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div>
+    <div class="hero-eyebrow">AI Infrastructure / Enterprise Network Security</div>
+    <div class="hero-headline">Every AI request in the enterprise <em>goes through APA.</em></div>
+    <div class="hero-body">
+      AI adoption happened. AI governance didn't. Every employee already uses external LLMs, and the enterprise has completely lost control. <strong>APA is the infrastructure layer</strong> that intercepts outbound traffic and guarantees zero plaintext data leakage before it crosses the perimeter.
+    </div>
+    <div class="demand-box">
+      <div class="demand-label">Demand</div>
+      <div class="demand-text">Multiple enterprise design partners in highly regulated industries (National Lottery, Tier-1 Insurance, Top-tier Corporate Law Firms).</div>
+    </div>
+  </div>
+  <div>
+    <div class="infra-label">Every infrastructure layer gets one owner</div>
+    <div class="infra-row"><span class="infra-type">Cloud infrastructure</span><span class="infra-brand">AWS</span></div>
+    <div class="infra-row"><span class="infra-type">Identity</span><span class="infra-brand">Okta</span></div>
+    <div class="infra-row" style="border-bottom:none;"><span class="infra-type">Internet traffic</span><span class="infra-brand">Cloudflare</span></div>
+    <div class="infra-apa">
+      <div class="infra-apa-left">
+        <div class="infra-apa-type">Enterprise AI traffic</div>
+        <div class="infra-apa-sub">The Unclaimed Control Point</div>
+      </div>
+      <div class="infra-apa-brand">APA</div>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNALS -->
+<div class="signals-section">
+  <div class="signals-grid">
+    <div class="signal">
+      <div class="signal-label">Signal 01</div>
+      <div class="signal-title">Exploding</div>
+      <div class="signal-body">Enterprise AI adoption — creating a massive, wide-open control plane liability</div>
+    </div>
+    <div class="signal">
+      <div class="signal-label">Signal 02</div>
+      <div class="signal-title">Unprotected</div>
+      <div class="signal-body">Outbound payload channel — completely invisible to legacy firewalls and endpoints</div>
+    </div>
+    <div class="signal">
+      <div class="signal-label">Signal 03</div>
+      <div class="signal-title">Regulated</div>
+      <div class="signal-body">Enterprise markets freezing AI integration due to immediate data compliance panic</div>
+    </div>
+  </div>
+  <div class="signals-divider">
+    Enterprises are locking the front door &nbsp;+&nbsp; <span>while leaving the outbound AI channel completely exposed.</span>
+  </div>
+</div>
+
+<!-- ARCHITECTURE -->
+<div class="arch-section">
+  <div class="section-eyebrow"><strong>01</strong> &nbsp;—&nbsp; The Zero–Knowledge Architecture</div>
+
+  <div class="pipeline-outer">
+    <div class="pipeline-row">
+
+      <!-- Node 1: Outbound Payload -->
+      <div class="pnode">
+        <div class="pnode-box">
+          <div class="pnode-name">Outbound Payload</div>
+          <div class="pnode-sub">Employee<br>or Agent</div>
+        </div>
+      </div>
+
+      <div class="parrow">→</div>
+
+      <!-- VPC Group 1 -->
+      <div class="vpc-group-inner">
+        <div class="vpc-label">APA Local Gateway (VPC)</div>
+        <div class="pnode">
+          <div class="pnode-box gold-box">
+            <div class="pnode-name">PII/Code Masked</div>
+            <div class="pnode-sub">Names, secrets<br>tokenized</div>
+          </div>
+        </div>
+        <div class="parrow">→</div>
+        <div class="pnode">
+          <div class="pnode-box gold-box">
+            <div class="pnode-name">Encrypted Tokens Out</div>
+            <div class="pnode-sub">Your keys<br>on-prem</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="parrow">→</div>
+
+      <!-- Node: External LLM (red) -->
+      <div class="pnode">
+        <div class="pnode-box red-box">
+          <div class="pnode-name">External LLM</div>
+          <div class="pnode-sub red">Sees zero<br>plaintext data</div>
+        </div>
+      </div>
+
+      <div class="parrow">→</div>
+
+      <!-- VPC Group 2 -->
+      <div class="vpc-group-inner">
+        <div class="vpc-label">APA Local Gateway (VPC)</div>
+        <div class="pnode">
+          <div class="pnode-box gold-box">
+            <div class="pnode-name">Local Reconstruct</div>
+            <div class="pnode-sub">Plaintext<br>restored</div>
+          </div>
+        </div>
+        <div class="parrow">→</div>
+        <div class="pnode">
+          <div class="pnode-box gold-box">
+            <div class="pnode-name">Audit Trail</div>
+            <div class="pnode-sub">Immutable<br>session log</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="parrow">→</div>
+
+      <!-- Node: Secure Output -->
+      <div class="pnode">
+        <div class="pnode-box">
+          <div class="pnode-name">Secure Output</div>
+          <div class="pnode-sub">Zero-risk<br>delivery</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="arch-claim">Unlike policy-based DLP tools, APA makes data exposure <strong>structurally impossible, not just policy–controlled.</strong></div>
+  <div class="arch-specs">
+    <span>Performance Boundaries</span><span>·</span>
+    <span>Latency Under 200ms</span><span>·</span>
+    <span>Reconstruction Accuracy +99%</span><span>·</span>
+    <span>Built for High-Scale Contexts</span>
+  </div>
+</div>
+
+<!-- MID: PROBLEMS + GTM -->
+<div class="mid-section">
+  <div>
+    <div class="section-eyebrow"><strong>02</strong> &nbsp;—&nbsp; Eliminating Enterprise Liabilities</div>
+    <div class="problem-item">
+      <div class="problem-num">01</div>
+      <div class="problem-title">Outbound Data Leaks (The Samsung Problem)</div>
+      <div class="problem-body">Proprietary source code, financial spreadsheets, and customer data are tokenized before hitting external layers. Legacy security tools have zero visibility here.</div>
+      <div class="problem-cta">→ Reversible Masking by Architecture</div>
+    </div>
+    <div class="problem-item">
+      <div class="problem-num">02</div>
+      <div class="problem-title">Autonomous Agent Vulnerabilities</div>
+      <div class="problem-body">As multi-agent workflows execute without humans-in-the-loop, APA enforces granular, real-time restrictions on data manipulation and tool access.</div>
+      <div class="problem-cta">→ Runtime Session Governance for AI Agents</div>
+    </div>
+    <div class="problem-item" style="margin-bottom:0;">
+      <div class="problem-num">03</div>
+      <div class="problem-title">Regulatory Compliance Failures</div>
+      <div class="problem-body">Enforces compliance with the EU AI Act and data protection mandates. Append-only logging guarantees clear, auditable accountability.</div>
+      <div class="problem-cta">→ Provable Audit Trails from Day One</div>
+    </div>
+    <div class="why-now-box" style="margin-top:14px;">
+      <div class="why-now-label">Why Now</div>
+      <div class="why-now-body">Agentic platforms deploying rapidly · EU AI Act enforcement live · CISOs freezing AI rollouts due to compliance risk</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section-eyebrow"><strong>03</strong> &nbsp;—&nbsp; GTM Playbook</div>
+    <div class="gtm-row">
+      <div class="gtm-step">ICP</div>
+      <div class="gtm-body"><strong>Highly regulated enterprise layer:</strong> Banking, Insurance, Healthcare, and Corporate Law firms with massive data liabilities.</div>
+    </div>
+    <div class="gtm-row">
+      <div class="gtm-step">Buyer</div>
+      <div class="gtm-body">CISO evaluates and approves. CEO initiates due to corporate risk.</div>
+    </div>
+    <div class="gtm-row">
+      <div class="gtm-step">Pricing</div>
+      <div class="gtm-body">Annual enterprise platform subscription. Predictable budgeting. <strong>$75K–$250K Target ACV</strong></div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+        <div class="terminal-title">apa-proxy // live session</div>
+      </div>
+      <div class="tline"><span class="p">apa-proxy://init</span> <span class="ev">[OK]</span> Intercepting outbound session...</div>
+      <div class="tline"><span class="p">apa-proxy://mask</span> <span class="ev">[PII_DETECTED]</span> Tokenizing portfolio data (483-25k)</div>
+      <div class="tline"><span class="p">apa-proxy://llm</span> <span class="ok">[OK]</span> Routing obfuscated tokens to cloud layer...</div>
+      <div class="tline"><span class="p">apa-proxy://vpc</span> <span class="ok">[OK]</span> Reconstructed safely in secure perimeter.</div>
+    </div>
+
+    <div class="moat-section">
+      <div class="section-eyebrow" style="margin-top:14px;"><strong>04</strong> &nbsp;—&nbsp; Defensibility Moat</div>
+      <div class="moat-item">
+        <div class="moat-check">✓</div>
+        <div>
+          <div class="moat-item-title">Deep Security Architecture</div>
+          <div class="moat-item-body">On-prem token vaults combined with customer-managed keys (BYOK). A specialized infrastructure layer that cannot be easily replicated.</div>
+        </div>
+      </div>
+      <div class="moat-item">
+        <div class="moat-check">✓</div>
+        <div>
+          <div class="moat-item-title">Built For Traffic Orchestration</div>
+          <div class="moat-item-body">Not a bolt-on feature. Incumbents focus on inbound firewalls or static classification. APA owns the active outbound session flow.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEAM -->
+<div class="team-section">
+  <div class="team-headline">The Engineering Moat</div>
+  <div class="team-tagline">
+    Why Us: Built by a team combining <span class="gold">enterprise GTM execution</span>,&nbsp;
+    <span class="wiz">Wiz cloud–security engineering</span>, and <span class="vc">venture-backed corporate scaling</span>.
+  </div>
+  <div class="team-pillars">
+    <span class="team-pillar">Proven Deployment Playbook</span>
+    <span class="team-pillar">High Scale Data Pipelines</span>
+    <span class="team-pillar">Scale to Finance Management</span>
+  </div>
+  <div class="team-cards">
+    <div class="team-card">
+      <div class="team-top">
+        <div class="team-avatar av-d">D</div>
+        <div><div class="team-name">Dedi Ben-Natan</div><div class="team-role">CEO &amp; Co-Founder</div></div>
+      </div>
+      <div class="team-highlight">Led 5 startups · 25+ yrs Enterprise GTM</div>
+      <div class="team-bio">Former VP Worldwide Sales, led enterprise revenue expansion to $52M ARR across 40+ countries.</div>
+    </div>
+    <div class="team-card">
+      <div class="team-top">
+        <div class="team-avatar av-r">R</div>
+        <div><div class="team-name">Roi Wexler</div><div class="team-role">CTO &amp; Co-Founder</div></div>
+      </div>
+      <div class="team-highlight">Domain Owner at Wiz</div>
+      <div class="team-bio">Led 3 core cloud-security engineering teams. Architect of high-scale data pipelines at the world's fastest unicorn.</div>
+    </div>
+    <div class="team-card">
+      <div class="team-top">
+        <div class="team-avatar av-j">J</div>
+        <div><div class="team-name">Ronnie Jaffa</div><div class="team-role">CBO &amp; Co-Founder</div></div>
+      </div>
+      <div class="team-highlight">VP Finance, 83North ($1B+ VC)</div>
+      <div class="team-bio">Former CFO @ Moneta VC. Expert in cross-border structuring, venture modeling, and institutional scaling.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MILESTONES -->
+<div class="milestones-section">
+  <div class="section-eyebrow"><strong>05</strong> &nbsp;—&nbsp; Execution Milestones</div>
+  <div class="ms-grid">
+    <div class="ms active">
+      <div class="ms-period">M0 · 0–6 mo</div>
+      <div class="ms-body">Staff high-scale engineering core. Deploy production-grade pilots with local design partners across active enterprise use-cases.</div>
+    </div>
+    <div class="ms">
+      <div class="ms-period">M1 · 6–12 mo</div>
+      <div class="ms-body">Secure SOC 2 Type I certification. Convert first 2 US enterprise design partners to paying contracts ($100K+ ACV).</div>
+    </div>
+    <div class="ms">
+      <div class="ms-period">M2 · 12–18 mo</div>
+      <div class="ms-body">Scale platform to $1.5M ARR. Automate enterprise cloud deployments to reach full institutional Series A readiness.</div>
+    </div>
+    <div class="ms">
+      <div class="ms-period">M3 · 2027+</div>
+      <div class="ms-body">Expand platform to include Agent Runtime Security and cross-agent access governance. Target $8.75M ARR.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SEED ROUND -->
+<div class="seed-section">
+  <div>
+    <div class="seed-title">Seed Round Active · Institutional &amp; Selected Angels</div>
+    <div class="seed-body">AI became enterprise infrastructure. Every infrastructure layer ends with one trusted control point. We believe AI will too.</div>
+    <div class="seed-links">
+      <div class="seed-link"><strong>Single Seed</strong> &nbsp; $2,000,000 Round</div>
+      <div class="seed-link"><strong>Deck</strong> &nbsp; <a href="mailto:dedi@apa-ai.com">dedi@apa-ai.com</a></div>
+      <div class="seed-link"><strong>Web</strong> &nbsp; <a href="https://apa-ai.com">apa-ai.com</a></div>
+      <div class="seed-link"><strong>Live Sandbox</strong> &nbsp; <a href="https://demo.apa-ai.com">demo.apa-ai.com</a></div>
+    </div>
+  </div>
+  <div style="text-align:center;flex-shrink:0;">
+    <div class="seed-amount">$2M</div>
+    <div class="seed-amount-label">Seed Round Capital</div>
+    <div class="seed-alloc"><strong>53%</strong> Allocated to Engineering Core</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-sources">Sources: IBM Cost of a Data Breach Report · Gartner Enterprise AI Infrastructure Forecast · McKinsey Global State of AI 2024 · Privacy Institute Platform Security Statistics · Prompt Security Platform figures and target figures are author estimates</div>
+</div>
+
+</body>
+</html>
